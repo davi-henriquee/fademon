@@ -49,7 +49,7 @@ function restoreMemorialMon(s,uid,date=E.today()){
 }
 function rollRecoveryYear(s,date=E.today()){
  const r=migrateRecovery(s,date),year=Number(date.slice(0,4));let changed=false;
- while(r.year<year){r.eggs+=r.remaining;r.year++;r.remaining=recoverySaves;changed=true;}
+ if(r.year<year){r.year=year;changed=true;}
  return changed;
 }
 function refreshRecovery(s,date=E.today()){
@@ -66,14 +66,10 @@ function recordFall(s,date,id){
  if(day.star)E.task(s,date,'star',false);day.star=false;
  if(r.critical){const critical=find(s,r.critical.uid);if(!critical)return null;day.fall={serial:critical.serial,name:E.byId[critical.species].name,outcome:'critical-lost'};memorialize(s,critical,date,'critical-fall');const removed=E.removeOwned(s,critical.uid);r.critical=null;return removed&&{kind:'critical-lost',mon:removed,remaining:r.remaining,deltaXP:s.xp-before.xp,deltaCoins:s.coins-before.coins};}
  const target=E.strongest(s);if(!target||target.uid!==id)return null;
- if(r.remaining>0){const beforeRemaining=r.remaining;r.remaining--;r.critical={uid:target.uid,serial:target.serial,species:target.species,name:E.byId[target.species].name,startedDate:date,endsDate:addDays(date,recoveryDays)};day.fall={serial:target.serial,name:E.byId[target.species].name,outcome:'critical'};detachFromActivities(s,target);return {kind:'critical',mon:target,beforeRemaining,remaining:r.remaining,deltaXP:s.xp-before.xp,deltaCoins:s.coins-before.coins};}
- day.fall={serial:target.serial,name:E.byId[target.species].name,outcome:'lost'};memorialize(s,target,date,'fall');const removed=E.removeOwned(s,target.uid);return removed&&{kind:'lost',mon:removed,remaining:0,deltaXP:s.xp-before.xp,deltaCoins:s.coins-before.coins};
+ r.critical={uid:target.uid,serial:target.serial,species:target.species,name:E.byId[target.species].name,startedDate:date,endsDate:addDays(date,recoveryDays)};day.fall={serial:target.serial,name:E.byId[target.species].name,outcome:'critical'};detachFromActivities(s,target);return {kind:'critical',mon:target,deltaXP:s.xp-before.xp,deltaCoins:s.coins-before.coins};
 }
-function hatchEpicEgg(s){
- const r=migrateRecovery(s);if(s.battle||r.eggs<1)return null;
- const pool=E.D.mons.filter(m=>m.rarity==='Épico'&&m.stage===0),species=E.pick(pool);if(!species)return null;
- const mon=E.createMon(species.id,1);if(!E.addOwned(s,mon,'hatch'))return null;r.eggs--;return mon;
-}
+// Retained for compatibility; annual egg rewards have been retired.
+function hatchEpicEgg(s){return null;}
 function migrateAdventure(s){
  migrateBossTeams(s);
  E.prepareHistory(s);
